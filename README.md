@@ -21,3 +21,32 @@
 * ldap_password       пароль доменного пользователя
 * ldap_get_attr       атрибут значение которого нужно вернуть или Common Name (CN), если имя атрибута не указано
 * file_column_number  номер столбца файла содержащего значение атрибута. Если не указывается - нулевой столбец (нумерация столбцов с нуля).
+
+***
+**Пример использования программы:**
+```
+set ldap_url=ldap://example.com:389
+set ldap_user=sidorov_ip
+set ldap_password=secret
+set ldap_search_base=OU=ORGSTRUCT,DC=EXAMPLE,DC=COM
+set ldap_object_class=user
+set ldap_seek_attr=employeeID
+set ldap_get_attr=name
+set file_column_number=2
+
+java.exe -jar target\LDAPCheckObjects-1.0.jar users_list.txt
+```
+
+**users_list.txt:**
+```
+sidorov_ip:Сидоров Иван Петрович:00123
+petrov_nv:Петров Николай Васильевич:78346
+ivanov_as:Иванов Александр Сергеевич:54321
+```
+Первый столбец - доменный логин (никак не учиывается)
+
+Второй столбец - отображаемое имя (никак не учиывается)
+
+Третий столбец - табельный номер соответствующий доменному атрибуту employeeID, по которому и выполнять поиск ( set file_column_number=2 )
+
+Работники найденных по табельному номеру в ldap-каталоге будут сохранены в файл users_list__found.txt, не найденные - в файл users_list__not_found.txt
