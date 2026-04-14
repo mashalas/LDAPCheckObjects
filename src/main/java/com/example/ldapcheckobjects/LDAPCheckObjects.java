@@ -101,18 +101,24 @@ public class LDAPCheckObjects {
      * Справка об использовании программы
      */
     public static void help() {
-        System.out.println("");
+        System.out.println("  LDAPCheckObjects");
+        System.out.println("The program is designed to verify the existence of objects in the ldap directory (in ActiveDirectory).");
+        System.out.println("The list of objects is listed in the file passed as a parameter.");
+        System.out.println("The columns of the file are separated by the symbol " + FILE_COLUMNS_SEPARATOR + ". A line starting with " + FILE_COMMENT_BEGIN + " is a comment.");
+        System.out.println("If the list of objects whose existence needs to be checked is specified in the file users.txt . Objects existing in the ldap directory are saved to a file users__found.txt objects that do not exist in the ldap directory are saved to a file users__not_found.txt .");
+        System.out.println("The connection parameters to the ldap directory are set in the environment variables, which are divided into mandatory and optional.");        
         System.out.println("");
         System.out.println("Required variables:");
-        System.out.println("  * ldap_url           URL of domain controller, for example: ldap://example.com:389");
-        System.out.println("  * ldap_user          user name");
-        System.out.println("  * ldap_search_base   in which container should the search be performed, for example: OU=ORGSTRUCT,DC=EXAMPLE,DC=COM");
-        System.out.println("  * ldap_object_class  object class's name, for example: user, person, server, etc.");
-        System.out.println("  * ldap_seek_attr     seek by this ldap-attribute");
+        System.out.println("  * ldap_url             URL of domain controller, for example: ldap://example.com:389");
+        System.out.println("  * ldap_user            user name");
+        System.out.println("  * ldap_search_base     in which container should the search be performed, for example: OU=ORGSTRUCT,DC=EXAMPLE,DC=COM");
+        System.out.println("  * ldap_object_class    object class's name, for example: user, person, server, etc.");
+        System.out.println("  * ldap_seek_attr       seek by this ldap-attribute");
         System.out.println("");
         System.out.println("Optional variables:");
-        System.out.println("  * ldap_password      user password");
-        System.out.println("  * ldap_get_attr      return this ldapt-attribute or CN if not defined");
+        System.out.println("  * ldap_password        user password");
+        System.out.println("  * ldap_get_attr        return this ldapt-attribute or CN if not defined");
+        System.out.println("  * file_column_number   column number in file with attribute value. If omitted, the column is zero (numbering columns from zero).");
     }
     
     public static void main(String[] args) {
@@ -128,7 +134,7 @@ public class LDAPCheckObjects {
         String filename;
         if (args.length == 0) {
             // не передан параметр с именем файла
-            System.out.println("Input file is not specified.");
+            System.out.println("ERROR!!! Input file is not specified.");
             help();
             return;
         }
@@ -138,7 +144,7 @@ public class LDAPCheckObjects {
         java.nio.file.Path path = java.nio.file.Paths.get(filename);
         if (!java.nio.file.Files.exists(path)) {
             //файл указан, но такого файла не существует
-            System.out.printf("Specified file '%s' not found.\n", filename);
+            System.out.printf("ERROR!!! Specified file '%s' not found.\n", filename);
             return;
         }
         if (
@@ -150,7 +156,7 @@ public class LDAPCheckObjects {
                 1 == 2
         ) {
             //не все переменные среды установлены
-            System.out.println("Not enought environment variables");
+            System.out.println("ERROR!!! Not enought environment variables");
             return;
         }
         
